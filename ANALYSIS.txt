@@ -1,0 +1,97 @@
+=================================================================================
+zxtune vs RoboPlay E-Tracker Implementation Comparison
+=================================================================================
+
+Analysis Date: 2026-01-15
+Analyzed by: Claude Sonnet 4.5
+
+## SUMMARY
+
+After detailed comparison of zxtune and RoboPlay ETC implementations:
+- Envelope tables: IDENTICAL ✓
+- Tone frequency tables: IDENTICAL ✓  
+- ToneDeviation calculation: IDENTICAL ✓
+- Sample structure: IDENTICAL ✓
+
+## KEY FINDINGS
+
+1. ENVELOPE TABLE - PERFECT MATCH
+   
+   zxtune (etracker.cpp:286):
+   {0x00, 0x96, 0x9e, 0x9a, 0x86, 0x8e, 0x8a,
+    0x97, 0x9f, 0x9b, 0x87, 0x8f, 0x8b}
+   
+   RoboPlay (etc.c:50-69):
+   Same values using bit constants
+   
+   CONCLUSION: Perfect match
+
+2. TONE FREQUENCY TABLE - PERFECT MATCH
+
+   Both implementations use:
+   {0x05, 0x21, 0x3c, 0x55, 0x6d, 0x84,
+    0x99, 0xad, 0xc0, 0xd2, 0xe3, 0xf3}
+
+3. TONE DEVIATION - CORRECT IN BOTH
+
+   zxtune (etracker.cpp:663):
+   line.ToneDeviation = (((val & 0xe) >> 1) << 8) | PeekByte(cursor++);
+   
+   RoboPlay (etc.c:378-379):
+   g_current_channel_data->tone_deviation = ((value & 0x0e) >> 1) << 8;
+   g_current_channel_data->tone_deviation += *g_current_channel_data->instrument++;
+   
+   CONCLUSION: Implementations are equivalent and correct
+
+## POTENTIAL ISSUES
+
+Based on the analysis, the implementations are very similar. If you're
+experiencing envelope/effect inaccuracies, they may be caused by:
+
+1. SAA1099 chip emulation differences
+   - zxtune uses its own SAA emulator (src/devices/saa/saa.cpp)
+   - VGM players may use different emulators (MAME, custom)
+   
+2. Timing/Frame synchronization
+   - Both use 50Hz (correct)
+   - Check if frame timing is exactly 882 samples @ 44.1kHz
+   
+3. Register write order
+   - Check if registers are written in the correct order
+   - Some registers may need specific timing
+
+4. Envelope generator initialization
+   - Verify envelope reset/enable sequence
+   - Check if control register 0x1C is handled properly
+
+## RECOMMENDATION
+
+To diagnose the issue:
+
+1. Compare VGM outputs
+   - Convert same COP with zxtune
+   - Compare register write sequences
+   
+2. Test specific effects
+   - Files with prominent envelope effects
+   - Files with tone deviation (vibrato/glissando)
+   - Files with noise
+
+3. Check VGM player
+   - Try different VGM players
+   - Try different SAA1099 emulators
+
+## FILES ANALYZED
+
+zxtune:
+- src/module/players/saa/etracker.cpp
+- src/module/players/saa/etracker.h  
+- src/formats/chiptune/saa/etracker.cpp
+- src/formats/chiptune/saa/etracker.h
+
+RoboPlay:
+- players/src/etc.c
+- players/src/etc.h
+- etc2vgm/etc_patched.c
+
+=================================================================================

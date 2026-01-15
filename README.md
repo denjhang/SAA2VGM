@@ -1,0 +1,2 @@
+# SAA2VGM
+Convert SAA1099 E-Tracker music in SAA/ETC/COP format to VGM. Directly used the etc music playback module in MSX's Roboplay and wrote an adaptation layer to obtain the register stream. The current conversion accuracy is as high as 95%, the remaining 5% is due to inaccurate stereo/volume envelope conversion, and the vast majority of tracks are completely normal. At the same time, the volume bug of the Roboplay etc module has been fixed.

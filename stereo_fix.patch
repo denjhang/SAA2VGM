@@ -1,0 +1,21 @@
+--- etc_patched.c.old
++++ etc_patched.c
+@@ -456,10 +456,14 @@
+     right -= g_current_channel_data->volume_reduction;
+   else
+     right = 0;
+ 
++  /* Swap left/right values if inversion is enabled */
+   if(g_current_channel_data->instrument_inversion)
+-    g_current_channel_data->amplitude = right + (left << 4);
+-  else
+-    g_current_channel_data->amplitude = (right << 4) + left;
++  {
++    uint8_t temp = left;
++    left = right;
++    right = temp;
++  }
++  g_current_channel_data->amplitude = (right << 4) + left;
+ }
+ 
+ bool get_note(uint8_t channel)
